@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Preview App 설치 매뉴얼</title>
+  <style>
+    :root{color-scheme:light;--ink:#172033;--muted:#586579;--line:#dce3ed;--blue:#2457d6;--bg:#f4f7fb;--code:#101827}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 system-ui,-apple-system,"Malgun Gothic",sans-serif}
+    main{max-width:900px;margin:36px auto;padding:0 20px 48px}.hero{background:linear-gradient(135deg,#163a88,#3974ed);color:#fff;padding:30px;border-radius:16px;margin-bottom:22px}.hero h1{margin:0 0 8px;font-size:30px}.hero p{margin:0;color:#e4ecff}
+    section{background:#fff;border:1px solid var(--line);border-radius:14px;padding:22px 24px;margin:16px 0}h2{font-size:20px;margin:0 0 12px}h3{font-size:16px;margin:18px 0 6px}p{margin:8px 0}ul,ol{padding-left:22px;margin:8px 0}li{margin:4px 0}.note{border-left:4px solid #e7a521;background:#fff8e8;padding:12px 14px;border-radius:6px;margin-top:12px}.info{color:var(--muted)}code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;background:#eef2f8;padding:2px 5px;border-radius:4px}pre{background:var(--code);color:#e6edf7;border-radius:9px;padding:16px;overflow:auto;line-height:1.5}pre code{background:none;padding:0;color:inherit}.pill{display:inline-block;background:#eaf0ff;color:#204bb5;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:700}footer{text-align:center;color:var(--muted);font-size:13px;margin-top:20px}
+    .tabs{display:flex;gap:8px;margin:0 0 16px;padding:6px;background:#e8edf6;border-radius:12px}
+    .tab-button{flex:1;border:0;border-radius:8px;padding:11px 14px;background:transparent;color:#44516a;font:inherit;font-weight:700;cursor:pointer}
+    .tab-button[aria-selected="true"]{background:#fff;color:var(--blue);box-shadow:0 1px 4px #1720331a}
+    .tab-panel[hidden]{display:none}
+    @media (max-width:600px){main{margin:18px auto;padding:0 12px 32px}.hero{padding:22px}.hero h1{font-size:25px}section{padding:18px}.tab-button{font-size:14px;padding:10px 6px}}
+    @media print{body{background:#fff}main{margin:0 auto}.hero,section{break-inside:avoid;box-shadow:none}.tabs{display:none}.tab-panel[hidden]{display:block}}
+  </style>
+</head>
+<body>
+<main>
+  <header class="hero">
+    <span class="pill">설치·운영 안내</span>
+    <h1>Preview App 설치 매뉴얼</h1>
+    <p>배포 스크립트(deploy_preview_app.sh)를 이용해 수집기와 미리보기 웹 서버를 설치하고 관리합니다.</p>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="설치 환경 선택">
+    <button class="tab-button" id="tab-linux" role="tab" aria-controls="panel-linux" aria-selected="true" type="button">Linux 서버용</button>
+    <button class="tab-button" id="tab-pod" role="tab" aria-controls="panel-pod" aria-selected="false" type="button">Kubernetes 파드용</button>
+  </nav>
+
+  <div class="tab-panel" id="panel-linux" role="tabpanel" aria-labelledby="tab-linux">
+  <section>
+    <h2>1. 설치 전 확인</h2>
+    <ol>
+      <li><strong>기준 경로를 확인합니다.</strong> 서버에 <code>/cleverse_sw/scouter/server/</code> 경로가 있는지 확인합니다.</li>
+      <li><strong>소스 디렉터리를 복사합니다.</strong> 제공된 <code>scripts</code> 디렉터리를 위 경로 바로 아래에 복사해 넣습니다. 설치 스크립트의 기본 앱 경로가 <code>/cleverse_sw/scouter/server/scripts/collector</code>이므로, 복사 후 이 위치에 collector 소스 파일이 있어야 합니다.</li>
+      <li>복사 결과가 <code>/cleverse_sw/scouter/server/scripts/scripts/...</code>처럼 중복으로 중첩되지 않았는지 확인합니다.</li>
+      <li>Linux 서버에서 <strong>root 계정으로 직접 로그인</strong>합니다. 스크립트는 sudo 실행을 허용하지 않습니다.</li>
+      <li>기본 실행 계정 <code>clvs</code>와 <code>runuser</code>, <code>iptables</code>, <code>python3</code>가 준비되어 있어야 합니다.</li>
+      <li>Scouter 설정 파일 <code>/cleverse_sw/scouter/server/conf/scouter.conf</code>가 있어야 합니다.</li>
+    </ol>
+    <div class="note"><strong>소스 위치:</strong> <code>/cleverse_sw/scouter/server/scripts/collector/</code><br>여기에 Preview App과 수집기 관련 소스가 위치하도록 <code>scripts</code> 디렉터리를 복사해 주세요.</div>
+    <p class="info">기본 웹 포트는 8080 입니다.</p>
+  </section>
+
+  <section>
+    <h2>2. 설치</h2>
+    <p>스크립트를 앱 서버에 복사한 뒤 실행 권한을 부여하고 설치합니다.</p>
+    <pre><code>chmod +x deploy_preview_app.sh
+./deploy_preview_app.sh install</code></pre>
+    <p>인자를 생략해도 기본 동작은 <code>install</code>입니다.</p>
+    <ol>
+      <li>출력·로그·PID 디렉터리를 만들고 소유자를 <code>clvs</code>로 설정합니다.</li>
+      <li>수집기, 로그 회전, 보정 작업 등의 시스템 크론을 <code>/etc/cron.d/cleverse_collector</code>에 등록합니다.</li>
+      <li>Scouter XLog 보관 기간을 확인하고, 미설정이면 7일로 설정합니다.</li>
+      <li>8080 Port를 확인 합니다.</li>
+      <li>기존 Preview App 프로세스를 정리하고 서버를 기동합니다.</li>
+    </ol>
+  </section>
+
+  <section>
+    <h2>3. 운영 명령</h2>
+    <pre><code>./deploy_preview_app.sh status   # 실행 상태 확인
+./deploy_preview_app.sh start    # 시작
+./deploy_preview_app.sh stop     # 종료
+./deploy_preview_app.sh restart  # 재시작</code></pre>
+    <p>설치·서버 로그는 기본적으로 아래에서 확인합니다.</p>
+    <ul>
+      <li>서버 로그: <code>/cleverse_sw/scouter/server/scripts/collector/output/log/preview_server.log</code></li>
+      <li>배포 로그: <code>/cleverse_sw/scouter/server/scripts/collector/output/log/deploy_xlog.log</code></li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>4. 설치 후 확인 및 유의사항</h2>
+    <ul>
+      <li><code>status</code>로 서버가 실행 중인지 확인하고, 브라우저에서 <code>http://서버주소/</code>에 접속합니다.</li>
+      <li>기동에 실패하면 <code>preview_server.log</code>와 배포 로그를 확인합니다.</li>
+      <li>설치 스크립트는 기존 <code>/etc/cron.d/cleverse_collector</code> 파일을 새 크론 내용으로 교체합니다. 기존에 별도 등록한 항목이 있다면 설치 전에 백업하고 내용을 확인하세요.</li>
+      <li>Scouter 설정에 <code>mgr_purge_xlog_keep_days=7</code>가 새로 추가된 경우, 적용하려면 Scouter Server 재시작이 필요합니다. 기존 값이 있으면 스크립트는 그대로 둡니다.</li>
+      <li>스크립트에 정의된 기본 경로와 계정은 필요하면 환경변수(<code>APP_USER</code>, <code>APP_DIR</code>, <code>PORT</code> 등)로 실행 시 바꿀 수 있습니다.</li>
+    </ul>
+    <div class="note"><strong>주의:</strong> 설치는 시스템 크론과 iptables 규칙을 변경합니다. 운영 서버에서는 적용 전 크론 파일을 백업하고, 방화벽 정책 및 포트 사용 여부를 확인하세요.</div>
+  </section>
+  </div>
+
+  <div class="tab-panel" id="panel-pod" role="tabpanel" aria-labelledby="tab-pod" hidden>
+    <section>
+      <h2>1. 파드용 스크립트의 역할</h2>
+      <p><code>deploy_preview_app_pod.sh</code>는 파드 안에서 Preview App을 준비하고 실행합니다. 기본적으로 서버를 포그라운드로 실행해 Kubernetes가 프로세스 상태와 재시작을 관리하도록 합니다.</p>
+      <ul>
+        <li>기본 앱 경로: <code>/cleverse_sw/scouter/server/scripts/collector</code></li>
+        <li>서버 파일: <code>preview_server.py</code> 또는 <code>preview_server(3).py</code></li>
+        <li>기본 수신 주소·포트: <code>0.0.0.0:8080</code></li>
+        <li>컨테이너 로그: 서버의 표준 출력·오류를 통해 확인합니다.</li>
+      </ul>
+      <p class="info">이 스크립트는 root 전용 작업을 하지 않으므로 root가 아니어도 실행할 수 있습니다. 파드에서 root로 실행하더라도 크론, iptables, 호스트 설정을 자동 변경하지는 않습니다.</p>
+    </section>
+
+    <section>
+      <h2>2. 이미지에 포함하고 실행</h2>
+      <p>스크립트와 앱 파일, Python 및 필요한 라이브러리를 컨테이너 이미지에 포함합니다. 이미지 빌드 단계에서 실행 권한을 주고, 파드 시작 명령으로 스크립트를 실행합니다.</p>
+      <pre><code>chmod +x deploy_preview_app_pod.sh
+./deploy_preview_app_pod.sh check
+./deploy_preview_app_pod.sh run</code></pre>
+      <p><code>check</code>는 경로, Python, 포트, 출력 디렉터리 쓰기 권한을 확인하고 종료합니다. Kubernetes 설정에서는 다음과 같이 컨테이너 시작 명령으로 지정할 수 있습니다.</p>
+      <pre><code>command: ["/bin/bash", "/app/deploy_preview_app_pod.sh"]
+args: ["run"]
+ports:
+  - name: http
+    containerPort: 8080
+env:
+  - name: PORT
+    value: "8080"</code></pre>
+      <p class="info">실제 YAML의 <code>/app</code> 경로와 이미지 위치는 배포 환경에 맞게 바꾸세요. 컨테이너 이미지의 시작 명령으로 스크립트를 실행하는 방식도 가능합니다.</p>
+    </section>
+
+    <section>
+      <h2>3. 환경변수</h2>
+      <ul>
+        <li><code>APP_DIR</code>: 앱 디렉터리 경로</li>
+        <li><code>SERVER_FILE</code>: 사용할 서버 파일을 직접 지정할 때 사용</li>
+        <li><code>HOST</code>: 기본값 <code>0.0.0.0</code></li>
+        <li><code>PORT</code>: 기본값 <code>8080</code> (1~65535)</li>
+        <li><code>PYTHON_BIN</code>: 기본값 <code>python3</code></li>
+      </ul>
+      <p>출력 디렉터리 <code>output/log</code>, <code>output/run</code>는 스크립트가 생성합니다. 해당 경로가 볼륨이라면 컨테이너 실행 계정이 쓸 수 있어야 합니다.</p>
+    </section>
+
+    <section>
+      <h2>4. 파드에서의 운영과 별도 작업</h2>
+      <ul>
+        <li>접속 포트는 Kubernetes <code>Service</code> 또는 <code>Ingress</code>에서 파드의 8080으로 연결합니다. 파드 안에서 TCP 80→8080 iptables 규칙을 만들지 않습니다.</li>
+        <li>종료·재시작은 <code>kubectl</code> 또는 Deployment의 롤아웃으로 수행합니다. 서버 프로세스는 포그라운드로 떠 있어야 합니다.</li>
+        <li>기존 수집기 주기 작업은 파드 실행 스크립트에 포함되지 않습니다. 파드에서 수행 가능한 작업은 Kubernetes <code>CronJob</code> 또는 별도 <code>Deployment</code>로 구성합니다.</li>
+        <li>호스트 audit 규칙 동기화, 호스트 파일시스템 접근, Scouter 서버 설정 변경은 이 스크립트가 처리하지 않습니다. 필요한 경우 해당 시스템을 담당하는 인프라 구성으로 별도 배포해야 합니다.</li>
+      </ul>
+      <div class="note"><strong>주의:</strong> 파드 안에서 root로 실행해도 노드의 root 권한을 얻는 것은 아닙니다. 호스트 설정 변경에는 별도 권한과 보안 검토가 필요합니다.</div>
+    </section>
+  </div>
+
+  <footer>Linux 서버용 내용은 deploy_preview_app.sh, 파드용 내용은 deploy_preview_app_pod.sh의 동작을 기준으로 작성했습니다.</footer>
+  <script>
+    const buttons = [...document.querySelectorAll('[role="tab"]')];
+    const panels = [...document.querySelectorAll('[role="tabpanel"]')];
+    buttons.forEach(button => button.addEventListener('click', () => {
+      buttons.forEach(item => item.setAttribute('aria-selected', String(item === button)));
+      panels.forEach(panel => panel.hidden = panel.id !== button.getAttribute('aria-controls'));
+    }));
+  </script>
+</main>
+</body>
+</html>
